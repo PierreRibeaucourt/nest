@@ -1,12 +1,12 @@
 import { MiniCalendar } from '../../components/MiniCalendar'
 import { Sheet } from '../../components/Sheet'
-import { Button, Toggle, cx } from '../../components/ui'
+import { Button, cx } from '../../components/ui'
 import { setTaskTime } from '../../lib/actions'
 import { addDays, nextMonday, thisWeekend, today } from '../../lib/dates'
 import { tap } from '../../lib/feedback'
 import type { Task } from '../../lib/types'
 
-/** Date et heure d'une tâche. Tout s'applique tout de suite ; « OK » referme. */
+/** Date d'une tâche (l'heure a son volet, TimeSheet). Tout s'applique tout de suite ; « OK » referme. */
 export function DateSheet({ task, open, onClose, shown }: { task: Task; open: boolean; onClose: () => void; shown?: string | null }) {
   const day = today()
   const date = shown ?? task.date
@@ -22,7 +22,7 @@ export function DateSheet({ task, open, onClose, shown }: { task: Task; open: bo
     <Sheet
       open={open}
       onClose={onClose}
-      title={task.repeat ? 'Prochaine fois' : 'Date et heure'}
+      title={task.repeat ? 'Prochaine fois' : 'Date'}
       footer={
         <Button variant="primary" size="lg" className="w-full" onClick={onClose}>
           OK
@@ -55,26 +55,6 @@ export function DateSheet({ task, open, onClose, shown }: { task: Task; open: bo
         <p className="mb-2 text-[14px] leading-snug text-ink-2">La répétition repart de ce jour-là.</p>
       )}
       <MiniCalendar key={date ?? 'none'} value={date ?? undefined} onChange={(d) => setDate(d)} />
-      <div className="mt-3 flex min-h-14 items-center gap-3 border-t border-line pt-3">
-        <span id="heure-precise" className="flex-1 text-[16px]">
-          Heure précise
-        </span>
-        {task.time && (
-          <input
-            type="time"
-            aria-label="Heure"
-            value={task.time}
-            onChange={(e) => e.target.value && void setTaskTime(task, date ?? day, e.target.value)}
-            className="h-11 rounded-xl bg-sunken px-3 text-[16px] tabular-nums outline-none focus:ring-2 focus:ring-accent/40"
-          />
-        )}
-        <Toggle
-          labelledBy="heure-precise"
-          on={!!task.time}
-          onChange={(on) => void setTaskTime(task, date ?? day, on ? (task.time ?? '09:00') : undefined)}
-        />
-      </div>
-      {!task.time && <p className="text-[14px] text-ink-2">Sans heure, la tâche se fait dans la journée.</p>}
     </Sheet>
   )
 }

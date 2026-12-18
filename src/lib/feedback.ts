@@ -13,6 +13,24 @@ export function tap() {
   else navigator.vibrate?.(8)
 }
 
+/** Un cran de roue (choix de l'heure) : très léger, dans l'app Android seulement. */
+let turning = false
+export function tick() {
+  if (!on() || !isNative) return
+  if (!turning) {
+    turning = true
+    void Haptics.selectionStart().catch(() => {})
+  }
+  void Haptics.selectionChanged().catch(() => {})
+}
+
+/** La roue s'est arrêtée. */
+export function tickEnd() {
+  if (!turning) return
+  turning = false
+  void Haptics.selectionEnd().catch(() => {})
+}
+
 /** Une tâche faite. */
 export function done() {
   if (!on()) return

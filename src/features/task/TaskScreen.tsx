@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Bell, CalendarDays, Check, CircleAlert, Copy, Ellipsis, Plus, Repeat, Trash2 } from 'lucide-react'
+import { Bell, CalendarDays, Check, CircleAlert, Clock, Copy, Ellipsis, Plus, Repeat, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { centerOf, confetti } from '../../components/effects'
 import { Sheet, SheetAction } from '../../components/Sheet'
@@ -31,6 +31,7 @@ import { PostponeSheet } from './PostponeSheet'
 import { ReminderSheet } from './ReminderSheet'
 import { RepeatSheet } from './RepeatSheet'
 import { Subtasks } from './Subtasks'
+import { TimeSheet } from './TimeSheet'
 
 /** La fois montrée : celle d'où l'on vient (?k=), sinon celle qui est à faire maintenant. */
 function pickInstance(task: Task, idx: OccIndex, day: string, k: string | null): Instance | null {
@@ -118,7 +119,7 @@ function TitleField({ task }: { task: Task }) {
   )
 }
 
-type SheetId = 'date' | 'repeat' | 'reminders' | 'postpone' | 'menu'
+type SheetId = 'date' | 'time' | 'repeat' | 'reminders' | 'postpone' | 'menu'
 
 export function TaskScreen({ id, query }: { id: string; query: URLSearchParams }) {
   const data = useData()
@@ -230,12 +231,16 @@ export function TaskScreen({ id, query }: { id: string; query: URLSearchParams }
         </div>
 
         <div className="mt-[18px] border-t border-line">
-          <Line icon={<CalendarDays {...iconProps} />} onClick={() => setSheet('date')}>
-            <span className="flex flex-1 flex-col gap-px">
-              <span className="text-[16px]">{shownDate ? longDate(shownDate, day) : 'Un de ces jours'}</span>
-              <span className="text-[13px] text-ink-2">
-                {shownDate ? (task.time ? `À ${formatTime(task.time)}` : 'Dans la journée') : 'Sans date'}
-              </span>
+          <Line icon={<CalendarDays {...iconProps} />} onClick={() => setSheet('date')} label={`Date : ${shownDate ? longDate(shownDate, day) : 'sans date'}`}>
+            <span className={cx('flex-1 text-[16px]', !shownDate && 'text-ink-2')}>{shownDate ? longDate(shownDate, day) : 'Sans date'}</span>
+          </Line>
+          <Line
+            icon={<Clock {...iconProps} />}
+            onClick={() => setSheet('time')}
+            label={`Heure : ${task.time ? formatTime(task.time) : 'dans la journée'}`}
+          >
+            <span className={cx('flex-1 text-[16px]', !task.time && 'text-ink-2')}>
+              {task.time ? `À ${formatTime(task.time)}` : shownDate ? 'Dans la journée' : 'Sans heure'}
             </span>
           </Line>
           <Line icon={<Repeat {...iconProps} />} onClick={() => setSheet('repeat')}>
@@ -338,6 +343,7 @@ export function TaskScreen({ id, query }: { id: string; query: URLSearchParams }
       )}
 
       <DateSheet task={task} shown={shownDate} open={sheet === 'date'} onClose={close} />
+      <TimeSheet task={task} shown={shownDate} open={sheet === 'time'} onClose={close} />
       <RepeatSheet task={task} open={sheet === 'repeat'} onClose={close} />
       <ReminderSheet task={task} open={sheet === 'reminders'} onClose={close} />
       {inst && <PostponeSheet inst={inst} open={sheet === 'postpone'} onClose={close} />}

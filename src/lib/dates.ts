@@ -128,6 +128,16 @@ export function formatTime(t: string): string {
   return `${Number(h)}:${m}`
 }
 
+/** Le moment qui vient dans `min` minutes, arrondi aux 5 minutes du dessus. */
+export function inMinutes(min: number, now = new Date()): { date: string; time: string } {
+  const d = new Date(now.getTime() + min * 60_000)
+  d.setSeconds(0, 0)
+  const m = d.getMinutes()
+  if (m % 5) d.setMinutes(m + 5 - (m % 5))
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return { date: toISODate(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` }
+}
+
 // --- Dates rapides ---------------------------------------------------------------
 
 /** Le samedi qui vient (le jour même si on est déjà le week-end). */

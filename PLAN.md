@@ -130,7 +130,8 @@ Deux onglets en bas : **Tâches** et **Agenda**. Réglages en haut à droite, co
 
 - Le **nom** en grand (Fraunces), modifiable sur place.
 - **Catégorie** : les pastilles, une seule choisie.
-- **Date et heure** : « Mercredi 23 · 18 h », ou « Mercredi 23 · dans la journée ». Un volet s'ouvre avec un calendrier et l'heure, facultative.
+- **Date** : « Mercredi 23 ». Un volet s'ouvre avec des raccourcis et un calendrier.
+- **Heure**, facultative : « À 18:00 » ou « Dans la journée ». Son volet propose des raccourcis (dans 30 min, 1 h, 2 h pour une tâche d'aujourd'hui ; matin, midi, après-midi, fin de journée, soir) et deux roues, heures et minutes de 5 en 5, pour une heure au choix.
 - **Répéter** : Jamais, Tous les jours, Toutes les semaines, Toutes les 2 semaines, Tous les mois, Personnaliser… La règle s'écrit en clair : « Tous les mercredis », « Toutes les 2 semaines, le samedi », « Le premier samedi du mois », « Tous les 15 jours après la dernière fois ».
 - **Rappels** : une pastille par rappel (« À l'heure », « 10 min avant », « 1 h avant », « La veille à 20 h »…), plus « + ».
 - **Urgent** : un interrupteur.
