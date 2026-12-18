@@ -1,0 +1,5 @@
+{
+  "code": 1,
+  "name": "1.0",
+  "_": "À augmenter à chaque changement de la partie native (modules Capacitor, AndroidManifest). L'interface plus récente attend alors le nouvel APK."
+}

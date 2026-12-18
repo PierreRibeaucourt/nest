@@ -1,0 +1,76 @@
+name: Construire l'APK
+
+# Un nouvel APK n'est utile que si la partie native change (modules Capacitor, AndroidManifest) :
+# on augmente alors le code de native-version.json. Le reste passe par la mise à jour sans
+# réinstallation (workflow « Publier le site et la mise à jour »).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - native-version.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Clé de signature
+        env:
+          KEYSTORE: ${{ secrets.NEST_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::error::Secret NEST_KEYSTORE_BASE64 absent : voir README, « Clé de signature »."
+            exit 1
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/nest.jks"
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.NEST_API_URL }}
+      - run: npx cap sync android
+
+      - name: APK signé
+        working-directory: android
+        env:
+          NEST_KEYSTORE: ${{ runner.temp }}/nest.jks
+          NEST_KEYSTORE_PASSWORD: ${{ secrets.NEST_KEYSTORE_PASSWORD }}
+          NEST_KEY_ALIAS: nest
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/nest.apk"
+
+      - name: Publier dans les Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CODE=$(node -p "require('./native-version.json').code")
+          NAME=$(node -p "require('./native-version.json').name")
+          TAG="apk-$CODE"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP/nest.apk" --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/nest.apk" --title "Nest $NAME (Android)" --latest \
+              --notes "Application Android de Nest, version native $CODE. À installer une seule fois : l'interface se met ensuite à jour toute seule."
+          fi
