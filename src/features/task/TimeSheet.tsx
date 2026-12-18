@@ -1,8 +1,7 @@
-import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Sheet } from '../../components/Sheet'
 import { TimeWheel } from '../../components/TimeWheel'
-import { Button, Overline, cx } from '../../components/ui'
+import { Button, Overline, Tile } from '../../components/ui'
 import { setTaskTime } from '../../lib/actions'
 import { formatTime, inMinutes, today } from '../../lib/dates'
 import { tap } from '../../lib/feedback'
@@ -81,23 +80,5 @@ export function TimeSheet({ task, open, onClose, shown }: { task: Task; open: bo
       <TimeWheel value={task.time ?? last} dimmed={!task.time} onChange={(t) => setTime(t)} />
       {!task.time && <p className="mt-1 text-center text-[14px] text-ink-2">Fais tourner les roues pour choisir une heure.</p>}
     </Sheet>
-  )
-}
-
-function Tile({ label, detail, on, onClick }: { label: string; detail: string; on?: boolean; onClick: () => void }) {
-  return (
-    <motion.button
-      type="button"
-      whileTap={{ scale: 0.95 }}
-      aria-pressed={on}
-      onClick={onClick}
-      className={cx(
-        'flex h-[58px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 leading-tight transition-colors',
-        on ? 'bg-accent text-accent-ink' : 'bg-sunken text-ink',
-      )}
-    >
-      <span className="text-[14px] font-semibold">{label}</span>
-      <span className={cx('text-[13px] tabular-nums', on ? 'opacity-80' : 'text-ink-2')}>{detail}</span>
-    </motion.button>
   )
 }

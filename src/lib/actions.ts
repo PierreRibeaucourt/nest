@@ -91,7 +91,8 @@ export async function updateTask(task: Task, changes: Partial<Omit<Task, 'id'>>)
 export async function setTaskTime(task: Task, date: string | undefined, time: string | undefined) {
   const cur = await fresh(task)
   let reminders: Reminder[] = cur.reminders
-  if (!!cur.time !== !!time) reminders = time ? [{ before: 0 }] : cur.reminders.filter((r) => 'day' in r)
+  // Une heure arrive : « à l'heure » s'ajoute aux rappels du jour. Elle part : seuls ceux-là restent.
+  if (!!cur.time !== !!time) reminders = time ? [{ before: 0 }, ...cur.reminders] : cur.reminders.filter((r) => 'day' in r)
   await updateTask(cur, { date, time, reminders, repeat: date ? cur.repeat : undefined })
 }
 

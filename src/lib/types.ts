@@ -35,10 +35,12 @@ export interface Repeat {
 }
 
 /**
- * Un rappel. Avec une heure : `before` minutes avant (0 = à l'heure pile).
- * Sans heure : le matin même (`day: 0`) ou la veille au soir (`day: -1`), aux heures des réglages.
+ * Un rappel.
+ * - `before` : tant de minutes avant l'heure de la tâche (0 = à l'heure pile). Seulement avec une heure.
+ * - `day` : un jour par rapport à celui de la tâche (0 = le jour même, -1 = la veille… jusqu'à -7),
+ *   à l'heure `at`. Sans `at` : le matin (jour même) ou le soir (avant), aux heures des réglages.
  */
-export type Reminder = { before: number } | { day: 0 | -1 }
+export type Reminder = { before: number } | { day: number; at?: string }
 
 export interface Subtask {
   id: string

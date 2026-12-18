@@ -73,8 +73,23 @@ const hourText = (t: string) => {
   return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`
 }
 
+/** Le jour d'un rappel, par rapport à celui de la tâche. */
+export function reminderDay(day: number): string {
+  if (day === 0) return 'Le jour même'
+  if (day === -1) return 'La veille'
+  if (day === -7) return 'Une semaine avant'
+  return `${-day} jours avant`
+}
+
+/** L'heure d'un rappel « jour » : la sienne, sinon celle des réglages. */
+export const reminderAt = (r: { day: number; at?: string }, hours: ReminderHours) =>
+  r.at ?? (r.day === 0 ? hours.morning : hours.evening)
+
 export function describeReminder(r: Reminder, hours: ReminderHours): string {
-  if ('day' in r) return r.day === 0 ? `Le matin même à ${hourText(hours.morning)}` : `La veille à ${hourText(hours.evening)}`
+  if ('day' in r) {
+    const t = hourText(reminderAt(r, hours))
+    return r.day === 0 && !r.at ? `Le matin même à ${t}` : `${reminderDay(r.day)} à ${t}`
+  }
   const m = r.before
   if (m === 0) return "À l'heure"
   if (m < 60) return `${m} min avant`
@@ -84,20 +99,44 @@ export function describeReminder(r: Reminder, hours: ReminderHours): string {
   return `${Math.floor(m / 60)} h ${m % 60} avant`
 }
 
-/** Les rappels proposés : selon que la tâche a une heure ou non. */
+/** Les raccourcis proposés : selon que la tâche a une heure ou non. */
 export function reminderChoices(withTime: boolean): Reminder[] {
   return withTime
     ? [{ before: 0 }, { before: 10 }, { before: 30 }, { before: 60 }, { before: 120 }, { before: 1440 }]
-    : [{ day: 0 }, { day: -1 }]
+    : [{ day: 0 }, { day: -1 }, { day: -2 }]
 }
 
 export const sameReminder = (a: Reminder, b: Reminder) =>
-  'day' in a ? 'day' in b && a.day === b.day : 'before' in b && a.before === b.before
+  'day' in a ? 'day' in b && a.day === b.day && (a.at ?? '') === (b.at ?? '') : 'before' in b && a.before === b.before
+
+const minutesOf = (t: string) => {
+  const [h, m] = t.split(':').map(Number)
+  return h * 60 + m
+}
+
+/** Le moment d'un rappel, en minutes depuis minuit le jour de la tâche (négatif : les jours d'avant). */
+export function reminderKey(r: Reminder, time: string | undefined, hours: ReminderHours): number {
+  return 'day' in r ? r.day * 1440 + minutesOf(reminderAt(r, hours)) : (time ? minutesOf(time) : 0) - r.before
+}
+
+/** Les rappels dans l'ordre : du plus proche de la tâche au plus tôt, un seul par moment. */
+export function sortReminders(list: Reminder[], time: string | undefined, hours: ReminderHours): Reminder[] {
+  const key = (r: Reminder) => reminderKey(r, time, hours)
+  const unique = list.filter((r, i) => list.findIndex((x) => key(x) === key(r)) === i)
+  return unique.sort((a, b) => key(b) - key(a))
+}
+
+/** L'heure d'un rappel « tant de minutes avant » : « 17:30 » pour 30 min avant 18:00. */
+export function clockBefore(time: string, before: number): string {
+  const t = (((minutesOf(time) - before) % 1440) + 1440) % 1440
+  return formatTime(`${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`)
+}
 
 /** Texte de la notification : « Dans 10 min · 18:00 », « Aujourd'hui », « Demain à 10:30 ». */
 export function reminderBody(r: Reminder, time?: string): string {
   if ('day' in r) {
-    const when = r.day === 0 ? "Aujourd'hui" : 'Demain'
+    const when =
+      r.day === 0 ? "Aujourd'hui" : r.day === -1 ? 'Demain' : r.day === -2 ? 'Après-demain' : r.day === -7 ? 'Dans une semaine' : `Dans ${-r.day} jours`
     return time ? `${when} à ${formatTime(time)}` : when
   }
   const t = time ? formatTime(time) : ''

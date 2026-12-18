@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildTaskList, instancesByDay, monthGrid, weekReview } from './plan'
 import { occId, ONCE } from './recurrence'
 import { planNotifications, GUARD_ID } from './schedule'
-import { describeReminder, describeRepeat, reminderBody } from './texts'
+import { clockBefore, describeReminder, describeRepeat, reminderBody, sortReminders } from './texts'
 import type { Occurrence, Task } from './types'
 
 let n = 0
@@ -158,6 +158,24 @@ describe('textes', () => {
     expect(reminderBody({ before: 90 }, '18:00')).toBe('Dans 1 h 30 · 18:00')
     expect(reminderBody({ day: -1 })).toBe('Demain')
   })
+
+  it('les rappels à un moment choisi', () => {
+    const h = { morning: '08:00', evening: '20:30' }
+    expect(describeReminder({ day: 0, at: '07:15' }, h)).toBe('Le jour même à 7 h 15')
+    expect(describeReminder({ day: -1, at: '21:00' }, h)).toBe('La veille à 21 h')
+    expect(describeReminder({ day: -2 }, h)).toBe('2 jours avant à 20 h 30')
+    expect(describeReminder({ day: -7, at: '09:00' }, h)).toBe('Une semaine avant à 9 h')
+    expect(reminderBody({ day: -2 }, '10:00')).toBe('Après-demain à 10:00')
+    expect(reminderBody({ day: -7 })).toBe('Dans une semaine')
+    expect(clockBefore('18:00', 30)).toBe('17:30')
+    expect(clockBefore('00:20', 30)).toBe('23:50')
+  })
+
+  it('les rappels rangés du plus proche au plus tôt, un seul par moment', () => {
+    const h = { morning: '08:00', evening: '20:00' }
+    const list = sortReminders([{ day: -1 }, { before: 0 }, { day: 0, at: '13:00' }, { before: 60 }, { day: -2, at: '09:00' }], '14:00', h)
+    expect(list).toEqual([{ before: 0 }, { day: 0, at: '13:00' }, { day: -1 }, { day: -2, at: '09:00' }])
+  })
 })
 
 describe('notifications programmées', () => {
@@ -186,6 +204,12 @@ describe('notifications programmées', () => {
     const tasks = plan.filter((p) => p.kind === 'task')
     expect(tasks[0].at).toEqual(new Date(2026, 11, 19, 18, 0))
     expect(tasks.length).toBe(30)
+  })
+
+  it('un rappel deux jours avant, à son heure', () => {
+    const t = T({ title: 'Valise', date: '2026-12-21', reminders: [{ day: -2, at: '09:30' }, { day: -7, at: '10:00' }] })
+    const tasks = planNotifications([t], [], now, prefs).filter((p) => p.kind === 'task')
+    expect(tasks.map((p) => [p.at, p.body])).toEqual([[new Date(2026, 11, 19, 9, 30), 'Après-demain']])
   })
 
   it('le même identifiant d’une fois à l’autre', () => {

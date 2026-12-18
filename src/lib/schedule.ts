@@ -1,6 +1,6 @@
 import { addDays, at, toISODate, weekday } from './dates'
 import { indexOccurrences, instancesBetween } from './recurrence'
-import { reminderBody, type ReminderHours } from './texts'
+import { reminderAt, reminderBody, type ReminderHours } from './texts'
 import type { Occurrence, Reminder, Task } from './types'
 
 /**
@@ -43,7 +43,7 @@ export function stableId(text: string): number {
 }
 
 function fireTime(r: Reminder, date: string, time: string | undefined, hours: ReminderHours): Date | null {
-  if ('day' in r) return r.day === 0 ? at(date, hours.morning) : at(addDays(date, -1), hours.evening)
+  if ('day' in r) return at(addDays(date, r.day), reminderAt(r, hours))
   if (!time) return null
   return new Date(at(date, time).getTime() - r.before * 60_000)
 }
@@ -51,8 +51,8 @@ function fireTime(r: Reminder, date: string, time: string | undefined, hours: Re
 export function planNotifications(tasks: Task[], occs: Occurrence[], now: Date, prefs: PlanPrefs): Planned[] {
   const idx = indexOccurrences(occs)
   const from = toISODate(now)
-  // Un rappel « la veille » d'une tâche du jour d'après la fenêtre tombe encore dedans.
-  const to = addDays(from, WINDOW_DAYS + 1)
+  // Un rappel jusqu'à une semaine avant, pour une tâche juste après la fenêtre, tombe encore dedans.
+  const to = addDays(from, WINDOW_DAYS + 7)
   const limit = new Date(at(addDays(from, WINDOW_DAYS), '23:59'))
   const out: Planned[] = []
 

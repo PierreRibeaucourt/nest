@@ -255,6 +255,25 @@ export function UrgentMark({ size = 19, className }: { size?: number; className?
 }
 
 /** Pastille de catégorie : un point de couleur et le nom ; pleine quand elle est choisie. */
+/** Raccourci en tuile : un intitulé, un détail (l'heure), allumé quand il est choisi. */
+export function Tile({ label, detail, on, onClick }: { label: string; detail: string; on?: boolean; onClick: () => void }) {
+  return (
+    <motion.button
+      type="button"
+      whileTap={{ scale: 0.95 }}
+      aria-pressed={on}
+      onClick={onClick}
+      className={cx(
+        'flex h-[58px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 leading-tight transition-colors',
+        on ? 'bg-accent text-accent-ink' : 'bg-sunken text-ink',
+      )}
+    >
+      <span className="text-[14px] font-semibold">{label}</span>
+      <span className={cx('text-[13px] tabular-nums', on ? 'opacity-80' : 'text-ink-2')}>{detail}</span>
+    </motion.button>
+  )
+}
+
 export function Chip({
   color,
   soft,

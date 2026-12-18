@@ -133,7 +133,7 @@ Deux onglets en bas : **Tâches** et **Agenda**. Réglages en haut à droite, co
 - **Date** : « Mercredi 23 ». Un volet s'ouvre avec des raccourcis et un calendrier.
 - **Heure**, facultative : « À 18:00 » ou « Dans la journée ». Son volet propose des raccourcis (dans 30 min, 1 h, 2 h pour une tâche d'aujourd'hui ; matin, midi, après-midi, fin de journée, soir) et deux roues, heures et minutes de 5 en 5, pour une heure au choix.
 - **Répéter** : Jamais, Tous les jours, Toutes les semaines, Toutes les 2 semaines, Tous les mois, Personnaliser… La règle s'écrit en clair : « Tous les mercredis », « Toutes les 2 semaines, le samedi », « Le premier samedi du mois », « Tous les 15 jours après la dernière fois ».
-- **Rappels** : une pastille par rappel (« À l'heure », « 10 min avant », « 1 h avant », « La veille à 20 h »…), plus « + ».
+- **Rappels** : une pastille par rappel (« À l'heure », « 1 h avant », « La veille à 20 h », « 2 jours avant à 21 h »…), plus « + ». Le volet montre les rappels prévus (une croix pour en retirer un), des raccourcis (avec une heure : à l'heure, 10 min, 30 min, 1 h, 2 h avant, la veille ; sans heure : le matin même, la veille, 2 jours avant) et trois roues pour un moment au choix : le jour (du jour même à une semaine avant), l'heure, les minutes.
 - **Urgent** : un interrupteur.
 - **Sous-tâches** : la checklist, avec une fine jauge d'avancement. Un champ pour en ajouter, appui long pour les réordonner. Sur une récurrente : « cochées pour cette fois ».
 - En bas : un grand bouton **« C'est fait »**. À côté : **Reporter** (demain, ce week-end, choisir) et, pour une récurrente, **Passer cette fois**. Dans le menu « … » : Dupliquer (une valise refaite pour les prochaines vacances, par exemple), Supprimer.

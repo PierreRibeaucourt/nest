@@ -2,11 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { tick, tickEnd } from '../lib/feedback'
 import { cx } from './ui'
 
-const ROW = 44
-const VISIBLE = 5
-const HOURS = Array.from({ length: 24 }, (_, i) => i)
-const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5)
-const pad = (n: number) => String(n).padStart(2, '0')
+export const ROW = 44
+export const VISIBLE = 5
+export const HOURS = Array.from({ length: 24 }, (_, i) => i)
+export const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5)
+export const pad = (n: number) => String(n).padStart(2, '0')
 const hasScrollEnd = typeof window !== 'undefined' && 'onscrollend' in window
 
 /**
@@ -32,7 +32,7 @@ export function TimeWheel({ value, onChange, dimmed }: { value: string; onChange
       className={cx('relative flex justify-center gap-1 transition-opacity duration-300', dimmed && 'opacity-45')}
       style={{ height: ROW * VISIBLE }}
     >
-      <div aria-hidden className="pointer-events-none absolute inset-x-6 rounded-2xl bg-sunken" style={{ top: ROW * 2, height: ROW }} />
+      <WheelBand />
       <Wheel label="Heures" values={HOURS} value={h} force={dimmed} onPick={(v) => set({ ...latest.current, h: v })} />
       <span aria-hidden className="relative grid w-4 place-items-center pb-1 text-[24px] font-semibold text-ink">
         :
@@ -42,18 +42,35 @@ export function TimeWheel({ value, onChange, dimmed }: { value: string; onChange
   )
 }
 
-function Wheel({
+/** Le bandeau derrière la valeur choisie, au milieu des roues. */
+export function WheelBand({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={cx('pointer-events-none absolute inset-x-6 rounded-2xl bg-sunken', className)}
+      style={{ top: ROW * 2, height: ROW }}
+    />
+  )
+}
+
+/** Une roue : la valeur sous le bandeau est choisie quand la roue s'arrête. */
+export function Wheel({
   label,
   values,
   value,
   force,
   onPick,
+  format = pad,
+  className,
 }: {
   label: string
   values: number[]
   value: number
   force?: boolean
   onPick: (v: number) => void
+  /** Texte d'une valeur : deux chiffres par défaut. */
+  format?: (v: number) => string
+  className?: string
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const index = Math.max(0, values.indexOf(value))
@@ -134,7 +151,10 @@ function Wheel({
       onPointerDown={() => (auto.current = false)}
       onWheel={() => (auto.current = false)}
       onKeyDown={onKey}
-      className="scrollbar-none relative w-[76px] snap-y snap-mandatory overflow-y-scroll overscroll-contain rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+      className={cx(
+        'scrollbar-none relative snap-y snap-mandatory overflow-y-scroll overscroll-contain rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-accent/40',
+        className ?? 'w-[76px] text-[22px] tabular-nums',
+      )}
       style={{
         maskImage: 'linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent)',
         WebkitMaskImage: 'linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent)',
@@ -149,12 +169,12 @@ function Wheel({
           aria-selected={i === shown}
           onClick={() => go(i)}
           className={cx(
-            'grid snap-center place-items-center text-[22px] tabular-nums transition-[color,transform] duration-150 select-none',
+            'grid snap-center place-items-center whitespace-nowrap transition-[color,transform] duration-150 select-none',
             i === shown ? 'scale-110 font-semibold text-ink' : 'scale-90 text-ink-3',
           )}
           style={{ height: ROW }}
         >
-          {pad(v)}
+          {format(v)}
         </div>
       ))}
       <div aria-hidden style={{ height: ROW * 2 }} />
