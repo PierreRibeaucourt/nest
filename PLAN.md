@@ -1,6 +1,6 @@
 # Nest : plan de la V1
 
-> État au 18 décembre 2026 : **le code de la V1 est écrit** (étapes 1 à 8 du § 8), testé dans le navigateur. Maquettes : [la toile](https://claude.ai/artifact/AyxCTzTKidncNg8ZCgfdgB), sources dans [maquettes/](maquettes/). Reste à mettre en ligne (dépôt GitHub, signature de l'APK, serveur o2switch), puis l'essai sur le téléphone (étape 9). La marche à suivre est dans le [README](README.md).
+> État au 18 décembre 2026 : **le code de la V1 est écrit** (étapes 1 à 8 du § 8), testé dans le navigateur. Maquettes : [la toile](https://claude.ai/artifact/AyxCTzTKidncNg8ZCgfdgB), sources dans [maquettes/](maquettes/). Le même jour, tout est mis en ligne : le site sur GitHub Pages, le premier APK signé dans les Releases, le serveur sur `nest.ribeaucourt.fr` avec sa sauvegarde de nuit. Reste le certificat HTTPS du serveur (un clic dans cPanel) et l'essai sur le téléphone (étape 9). La marche à suivre est dans le [README](README.md).
 
 ---
 
@@ -193,16 +193,16 @@ Toutes les animations respectent le réglage « réduire les animations » du t�
 
 ## 8. Étapes de construction
 
-Fait : étapes 0 à 8. À faire : la mise en ligne, puis l'étape 9.
+Fait : étapes 0 à 8 et la mise en ligne. À faire : l'étape 9.
 
 0. **Maquettes** des écrans clés : liste, détail, agenda, journée bouclée, bilan. Fait.
 1. **Socle web** : structure reprise de Mijote (routeur, volets, composants, thème prune), base locale Dexie, catégories de départ. Fait.
 2. **Moteur de récurrence** et ses tests : occurrences, retards, reports, « après la dernière fois », horaires des rappels. Fait, 40 tests.
 3. **Écrans** : liste et slider de catégories, détail, agenda, gestion des catégories. Fait.
 4. **Animations et fête de fin de journée.** Fait.
-5. **App Android** : Capacitor, notifications locales, vibration, icône ; APK signé construit par GitHub Actions. Code fait. La construction ne peut pas être vérifiée sur ce PC (pas de Java ni de SDK Android) : elle le sera au premier passage de GitHub Actions.
+5. **App Android** : Capacitor, notifications locales, vibration, icône ; APK signé construit par GitHub Actions. Fait : le premier APK signé a été construit par GitHub Actions le 18/12/2026.
 6. **Mises à jour sans APK** : `update.json`, paquet sur GitHub Pages, retour arrière automatique. Fait.
-7. **Serveur o2switch**, comptes, synchro, version ordinateur. Code fait, pas encore installé.
+7. **Serveur o2switch**, comptes, synchro, version ordinateur. Fait, installé et essayé avec un compte jetable.
 8. **Bilan de la semaine.** Fait.
 9. **Essai complet sur le téléphone** : rappels en mode avion, app fermée, après un redémarrage, batterie optimisée ; boutons « Fait » et « Dans 1 h » ; mise à jour de l'interface, puis faux plantage pour vérifier le retour arrière.
 
