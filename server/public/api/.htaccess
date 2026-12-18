@@ -1,5 +1,9 @@
 # Toutes les adresses /api/... passent par index.php.
 RewriteEngine On
+# Ces règles remplacent celles du dossier parent : on y redit le passage forcé en HTTPS.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 # Certains serveurs ne transmettent pas l'en-tête Authorization à PHP : on le recopie.
 RewriteCond %{HTTP:Authorization} .
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
