@@ -20,6 +20,8 @@ const config: CapacitorConfig = {
     // Mises à jour de l'interface : l'app les cherche elle-même (src/lib/updater.ts), sans le service de Capgo.
     CapacitorUpdater: {
       autoUpdate: false,
+      // Aucune statistique envoyée à Capgo (par défaut, le module lui envoie les évènements et les erreurs).
+      statsUrl: '',
       appReadyTimeout: 15000,
       resetWhenUpdate: true,
     },
