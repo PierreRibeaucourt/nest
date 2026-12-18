@@ -49,6 +49,12 @@ Le workflow « Construire l'APK » publie alors `nest.apk` dans les Releases Git
 
 Le premier APK se lance à la main : onglet Actions › « Construire l'APK » › Run workflow.
 
+### Si une mise à jour n'arrive pas
+
+- Sur le téléphone : Réglages › Mise à jour indique où on en est, avec « Vérifier » et « Installer ».
+- Onglet Actions › « Diagnostic des mises à jour » › Run workflow, avec l'étiquette de la Release (`apk-2`…). L'APK publié tourne dans un émulateur Android : ouverture, arrière-plan, relance. Le journal du module (`CapgoUpdater` dans `logcat-nest.txt`) et des captures sont dans l'artefact « diagnostic ».
+- Le module refuse un zip sans son empreinte SHA-256 : `update.json` la porte (`checksum`), calculée par `scripts/make-update.mjs`.
+
 ## Première mise en place
 
 ### 1. Dépôt GitHub
