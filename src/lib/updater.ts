@@ -7,7 +7,7 @@ import { isNative } from './native'
  * Mises à jour sans réinstaller l'APK.
  *
  * Chaque publication dépose sur GitHub Pages l'app web (le site pour l'ordinateur), un zip de
- * cette même app et update.json : { build, url, native, apk }. L'app Android lit update.json au
+ * cette même app et update.json : { build, url, checksum, native, apk }. L'app Android lit update.json au
  * lancement et à chaque retour au premier plan ; si le build est plus récent, elle télécharge le zip.
  * - Au lancement, si on n'a encore rien touché, la nouvelle version s'installe tout de suite.
  * - Sinon, elle s'installe quand l'app passe en arrière-plan, jamais sous les doigts.
@@ -21,6 +21,8 @@ import { isNative } from './native'
 interface Manifest {
   build: number
   url: string
+  /** SHA-256 du zip, en hexadécimal : le module le vérifie et refuse un zip sans. */
+  checksum: string
   native: number
   apk?: string
 }
@@ -96,7 +98,7 @@ export async function checkForUpdate(force = false) {
     let bundle = bundles.find((b) => b.version === version && b.status === 'success')
     if (!bundle) {
       setState({ step: 'downloading' })
-      bundle = await CapacitorUpdater.download({ url: new URL(m.url, REMOTE).href, version })
+      bundle = await CapacitorUpdater.download({ url: new URL(m.url, REMOTE).href, version, checksum: m.checksum })
     }
     await CapacitorUpdater.next({ id: bundle.id })
     setState({ step: 'ready', id: bundle.id, build: m.build })
