@@ -1,0 +1,42 @@
+name: Diagnostic des mises à jour
+
+# À la main : fait tourner l'APK publié dans un émulateur Android et garde le journal du module de
+# mise à jour (étiquette CapgoUpdater), pour voir où la mise à jour sans APK s'arrête.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk:
+        description: "Étiquette de la Release dont on prend l'APK"
+        default: apk-1
+
+permissions:
+  contents: read
+
+jobs:
+  emulateur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Accélération KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: APK publié
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${{ inputs.apk }}" --repo "${{ github.repository }}" --pattern nest.apk --dir .
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash scripts/diagnostic-maj.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: diagnostic
+          path: diagnostic/
