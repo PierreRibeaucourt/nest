@@ -14,6 +14,7 @@ import { goBack, navigate } from '../../lib/router'
 import { signOut, syncAvailable, useAuth } from '../../lib/session'
 import { resyncAll, syncState } from '../../lib/sync'
 import { COLLECTIONS, type Collection } from '../../lib/types'
+import { checkForUpdate, installNow, useUpdateState, type UpdateState } from '../../lib/updater'
 import { ReminderAccessNote } from '../task/ReminderSheet'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -43,6 +44,41 @@ function LinkRow({ icon, children, onClick }: { icon: ReactNode; children: React
       <span className="flex-1">{children}</span>
       <ChevronRight size={18} strokeWidth={1.75} className="text-ink-3" />
     </button>
+  )
+}
+
+const UPDATE_TEXT: Record<UpdateState['step'], string> = {
+  idle: 'Nest cherche une nouvelle version à chaque ouverture.',
+  checking: 'Recherche…',
+  latest: 'Nest est à jour.',
+  offline: 'Pas de réseau pour le moment.',
+  failed: "La recherche n'a pas abouti.",
+  downloading: 'Téléchargement de la nouvelle version…',
+  ready: 'Une nouvelle version est prête.',
+}
+
+/** L'interface installée : la date de sa publication. */
+const builtOn = new Date(__BUILD__ * 1000).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+
+function UpdateRow() {
+  const update = useUpdateState()
+  const busy = update.step === 'checking' || update.step === 'downloading'
+  return (
+    <Row
+      end={
+        update.step === 'ready' ? (
+          <Button variant="primary" onClick={() => void installNow()}>
+            Installer
+          </Button>
+        ) : (
+          <Button disabled={busy} onClick={() => void checkForUpdate(true)}>
+            Vérifier
+          </Button>
+        )
+      }
+    >
+      <span className={cx('text-[15px]', update.step === 'ready' ? 'text-ink' : 'text-ink-2')}>{UPDATE_TEXT[update.step]}</span>
+    </Row>
   )
 }
 
@@ -272,8 +308,13 @@ export function SettingsScreen() {
             </div>
           </Section>
         )}
+        {isNative && (
+          <Section title="Mise à jour">
+            <UpdateRow />
+          </Section>
+        )}
         <p className="pt-2 text-center text-[13px] text-ink-2">
-          Nest {__APP_VERSION__}
+          Nest, version du {builtOn}
           {apk ? ` · app ${apk}` : ''}
         </p>
       </main>
