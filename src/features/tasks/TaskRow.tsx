@@ -1,6 +1,6 @@
 import { animate, motion, useMotionValue, useTransform } from 'motion/react'
 import { Check, Sunrise } from 'lucide-react'
-import { forwardRef, useRef } from 'react'
+import { forwardRef, useEffect, useRef, useState } from 'react'
 import { CheckCircle, Strike, UrgentMark, cx } from '../../components/ui'
 import { postponeInstance } from '../../lib/actions'
 import { addDays, formatTime, shortDate, today } from '../../lib/dates'
@@ -22,6 +22,17 @@ export function rowMeta(inst: Instance, showDate: boolean): string {
   return inst.task.time ? formatTime(inst.task.time) : ''
 }
 
+/** La part des sous-tâches cochées cette fois-ci, de 0 à 1 (0 sans sous-tâches). */
+export function subtaskProgress(inst: Instance): number {
+  const subs = inst.task.subtasks
+  if (!subs.length) return 0
+  const ids = new Set(inst.occ?.checked ?? [])
+  return subs.filter((s) => ids.has(s.id)).length / subs.length
+}
+
+/** La part affichée la dernière fois pour chaque ligne : au retour du détail, le rond se remplit sous les yeux. */
+const shownProgress = new Map<string, number>()
+
 const SWIPE = 84
 
 /**
@@ -38,6 +49,12 @@ export const TaskRow = forwardRef<HTMLDivElement, {
   const { task } = inst
   const color = catColor(category?.color)
   const resolved = inst.done || inst.skipped
+  const progress = subtaskProgress(inst)
+  const progressKey = `${task.id}|${inst.key}`
+  const [from] = useState(() => shownProgress.get(progressKey))
+  useEffect(() => {
+    shownProgress.set(progressKey, resolved ? 0 : progress)
+  }, [progressKey, progress, resolved])
   const x = useMotionValue(0)
   const dragged = useRef(false)
   const armed = useRef(false)
@@ -115,7 +132,7 @@ export const TaskRow = forwardRef<HTMLDivElement, {
           aria-pressed={inst.done}
           className="-m-2 grid shrink-0 place-items-center p-2 active:scale-90 transition-transform"
         >
-          <CheckCircle checked={inst.done} color={inst.skipped ? 'var(--ink-3)' : color} />
+          <CheckCircle checked={inst.done} color={inst.skipped ? 'var(--ink-3)' : color} progress={resolved ? 0 : progress} from={from} />
         </button>
         <button
           type="button"

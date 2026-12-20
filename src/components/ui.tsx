@@ -81,16 +81,52 @@ export const iconProps = { size: 21, strokeWidth: 1.75 } as const
  * Case ronde à la couleur de la catégorie : elle se remplit avec un ressort, puis la coche se
  * dessine. Ce n'est qu'un dessin : le bouton qui l'entoure porte le libellé.
  */
-export function CheckCircle({ checked, size = 28, color = 'var(--accent)' }: { checked: boolean; size?: number; color?: string }) {
+/**
+ * Le rond à cocher. `progress` (0 à 1) : la part des sous-tâches cochées, qui le remplit comme un
+ * camembert depuis le haut ; `from` : la part affichée la dernière fois, d'où elle grandit.
+ */
+export function CheckCircle({
+  checked,
+  size = 28,
+  color = 'var(--accent)',
+  progress = 0,
+  from,
+}: {
+  checked: boolean
+  size?: number
+  color?: string
+  progress?: number
+  from?: number
+}) {
+  // Dans le bord de 2 px, un jour de 2 px, puis la part : un cercle de rayon r/2 tracé d'un trait de r.
+  const box = size - 4
+  const r = box / 2 - 2
+  const part = checked ? 0 : Math.min(1, Math.max(0, progress))
+  const start = checked ? 0 : Math.min(1, Math.max(0, from ?? part))
   return (
     <motion.span
       aria-hidden
-      className="grid shrink-0 place-items-center rounded-full border-2 transition-colors duration-200"
+      className="relative grid shrink-0 place-items-center rounded-full border-2 transition-colors duration-200"
       style={{ width: size, height: size, borderColor: color, backgroundColor: checked ? color : 'transparent' }}
       animate={checked ? { scale: [1, 0.78, 1.14, 1] } : { scale: 1 }}
       transition={{ duration: 0.42, times: [0, 0.22, 0.62, 1] }}
     >
-      <svg viewBox="0 0 24 24" width={size * 0.6} height={size * 0.6}>
+      {(part > 0 || start > 0) && (
+        <svg viewBox={`0 0 ${box} ${box}`} className="absolute inset-0 size-full -rotate-90">
+          <motion.circle
+            cx={box / 2}
+            cy={box / 2}
+            r={r / 2}
+            fill="none"
+            stroke={color}
+            strokeWidth={r}
+            initial={{ pathLength: start }}
+            animate={{ pathLength: part }}
+            transition={{ type: 'spring', stiffness: 140, damping: 22, delay: start !== part ? 0.2 : 0 }}
+          />
+        </svg>
+      )}
+      <svg viewBox="0 0 24 24" width={size * 0.6} height={size * 0.6} className="relative">
         <motion.path
           d="M5 12.5l4.3 4.3L19 7.3"
           fill="none"

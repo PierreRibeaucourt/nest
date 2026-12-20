@@ -70,6 +70,11 @@ const done = (title) => tasks.find((t) => t.title === title)
 const occs = [
   occ(done('Étendre le linge'), 'once', day(0)),
   occ(done('Ranger les jouets'), 'once', day(0)),
+  // Valise de Noël : 2 sous-tâches sur 5 déjà cochées, le rond est rempli à 40 %.
+  (() => {
+    const v = done('Valise de Noël')
+    return occ(v, 'once', undefined, { status: undefined, doneAt: undefined, checked: v.subtasks.slice(0, 2).map((s) => s.id) })
+  })(),
   occ(plantes, day(-3), day(0)),
   { id: `${valise.id}@once`, taskId: valise.id, key: 'once', checked: [valise.subtasks[0].id, valise.subtasks[1].id], updatedAt: 0 },
 ]
